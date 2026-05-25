@@ -141,9 +141,3 @@ tests/              # Vitest
 - Image URLs depend on Square CDN patterns (`next.config` remote patterns).
 - Variable-priced variations show “Price varies”.
 - HTML descriptions are stripped to plain text for display.
-
-## Submission
-
-- Public GitHub repo
-- 60–90s Loom: approach, trade-offs, one improvement with more time
-- Email repo link + Loom to Per Diem
