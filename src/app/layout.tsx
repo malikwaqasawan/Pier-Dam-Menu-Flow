@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
-      <body className="min-h-screen bg-[#faf8f5] font-sans antialiased">
+      <body className="min-h-screen font-sans">
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

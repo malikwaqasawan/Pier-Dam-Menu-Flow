@@ -1,6 +1,7 @@
 "use client";
 
 import type { CategoryDto } from "@/types/dto";
+import { SectionLabel } from "@/components/ui/section-label";
 import { cn } from "@/lib/utils";
 
 interface CategoryNavProps {
@@ -17,11 +18,15 @@ export function CategoryNav({
   const pills = [{ id: null, name: "All" }, ...categories];
 
   return (
-    <nav aria-label="Menu categories" className="space-y-2">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        Categories
-      </p>
-      <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+    <nav aria-label="Menu categories" className="space-y-3">
+      <SectionLabel>Categories</SectionLabel>
+      {/* Mobile: horizontal scroll; desktop: vertical stack */}
+      <div
+        className={cn(
+          "flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:pb-0",
+          "[&::-webkit-scrollbar]:hidden",
+        )}
+      >
         {pills.map((cat) => {
           const active = selectedId === cat.id;
           const unavailable = cat.id !== null && !cat.isAvailableNow;
@@ -32,16 +37,23 @@ export function CategoryNav({
               onClick={() => onSelect(cat.id)}
               aria-current={active ? "true" : undefined}
               className={cn(
-                "rounded-full px-3 py-1.5 text-left text-sm transition-colors lg:w-full lg:rounded-lg lg:px-3 lg:py-2",
+                "flex min-h-11 shrink-0 flex-col justify-center rounded-lg px-3.5 py-2 text-left text-sm transition-colors lg:min-h-0 lg:w-full lg:py-2.5",
                 active
                   ? "bg-primary text-primary-foreground shadow-sm"
-                  : "bg-muted/60 text-foreground hover:bg-muted",
-                unavailable && !active && "opacity-60",
+                  : "bg-card text-foreground ring-1 ring-border hover:bg-muted/80",
+                unavailable && !active && "opacity-70",
               )}
             >
-              <span className="font-medium">{cat.name}</span>
+              <span className="line-clamp-2 font-medium leading-snug lg:line-clamp-none">
+                {cat.name}
+              </span>
               {unavailable && cat.scheduleLabel && (
-                <span className="mt-0.5 block text-[10px] leading-tight opacity-80">
+                <span
+                  className={cn(
+                    "mt-1 block text-[11px] leading-tight",
+                    active ? "text-primary-foreground/80" : "text-muted-foreground",
+                  )}
+                >
                   {cat.scheduleLabel}
                 </span>
               )}

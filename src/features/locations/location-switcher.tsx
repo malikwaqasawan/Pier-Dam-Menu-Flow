@@ -5,6 +5,7 @@ import { MapPin, RefreshCw } from "lucide-react";
 import { fetchLocations } from "@/lib/api/client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SectionLabel } from "@/components/ui/section-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,9 @@ interface LocationSwitcherProps {
   onSelect: (id: string) => void;
   hydrated: boolean;
 }
+
+const selectClassName =
+  "h-11 w-full appearance-none rounded-lg border border-border bg-card px-3 pr-9 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export function LocationSwitcher({
   selectedId,
@@ -28,8 +32,8 @@ export function LocationSwitcher({
   if (!hydrated || isLoading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-label="Loading locations">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-11 w-full rounded-lg" />
       </div>
     );
   }
@@ -44,11 +48,13 @@ export function LocationSwitcher({
         <Button
           variant="outline"
           size="sm"
-          className="mt-2"
+          className="mt-3"
           onClick={() => refetch()}
           disabled={isFetching}
         >
-          <RefreshCw className={cn("mr-2 size-4", isFetching && "animate-spin")} />
+          <RefreshCw
+            className={cn("mr-2 size-4", isFetching && "animate-spin")}
+          />
           Retry
         </Button>
       </Alert>
@@ -68,29 +74,28 @@ export function LocationSwitcher({
 
   return (
     <div className="space-y-2">
-      <label
-        htmlFor="location-select"
-        className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
-      >
-        <MapPin className="size-3.5" aria-hidden />
+      <SectionLabel className="flex items-center gap-1.5">
+        <MapPin className="size-3.5 text-brand" aria-hidden />
         Location
-      </label>
-      <select
-        id="location-select"
-        value={selectedId ?? ""}
-        onChange={(e) => onSelect(e.target.value)}
-        className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label="Select location"
-      >
-        <option value="" disabled>
-          Choose a location
-        </option>
-        {data.map((loc) => (
-          <option key={loc.id} value={loc.id}>
-            {loc.name}
+      </SectionLabel>
+      <div className="relative">
+        <select
+          id="location-select"
+          value={selectedId ?? ""}
+          onChange={(e) => onSelect(e.target.value)}
+          className={selectClassName}
+          aria-label="Select location"
+        >
+          <option value="" disabled>
+            Choose a location
           </option>
-        ))}
-      </select>
+          {data.map((loc) => (
+            <option key={loc.id} value={loc.id}>
+              {loc.name}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   );
 }

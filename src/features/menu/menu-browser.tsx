@@ -19,13 +19,58 @@ interface MenuBrowserProps {
 
 function ItemCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
-      <Skeleton className="aspect-[4/3] w-full" />
-      <div className="space-y-2 p-3">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <Skeleton className="aspect-[4/3] w-full rounded-none" />
+      <div className="space-y-2.5 p-4">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-5 w-1/3" />
       </div>
+    </div>
+  );
+}
+
+function MenuToolbar({
+  search,
+  onSearchChange,
+  hideUnavailable,
+  onHideUnavailableChange,
+  itemCount,
+}: {
+  search: string;
+  onSearchChange: (value: string) => void;
+  hideUnavailable: boolean;
+  onHideUnavailableChange: (value: boolean) => void;
+  itemCount: number;
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center lg:grid-cols-[minmax(0,280px)_auto_auto]">
+      <div className="relative min-w-0 sm:col-span-1">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <input
+          type="search"
+          placeholder="Search menu..."
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          className="h-11 w-full rounded-lg border border-border bg-card py-0 pl-10 pr-3 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          aria-label="Search menu items"
+        />
+      </div>
+      <label className="flex h-11 cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-3.5 text-sm text-muted-foreground shadow-sm sm:justify-start">
+        <input
+          type="checkbox"
+          checked={hideUnavailable}
+          onChange={(e) => onHideUnavailableChange(e.target.checked)}
+          className="size-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <span className="whitespace-nowrap">Hide unavailable</span>
+      </label>
+      <p className="text-right text-xs tabular-nums text-muted-foreground sm:text-left">
+        {itemCount} {itemCount === 1 ? "item" : "items"}
+      </p>
     </div>
   );
 }
@@ -75,17 +120,22 @@ export function MenuBrowser({ locationId }: MenuBrowserProps) {
 
   if (isLoading) {
     return (
-      <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
-        <div className="hidden space-y-2 lg:block">
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-        </div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <ItemCardSkeleton key={i} />
-          ))}
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
+        <aside className="w-full shrink-0 lg:w-56 xl:w-60">
+          <div className="hidden space-y-3 lg:block">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+          </div>
+        </aside>
+        <div className="min-w-0 flex-1 space-y-5">
+          <Skeleton className="h-11 w-full max-w-sm rounded-lg" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <ItemCardSkeleton key={i} />
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -101,11 +151,13 @@ export function MenuBrowser({ locationId }: MenuBrowserProps) {
         <Button
           variant="outline"
           size="sm"
-          className="mt-2"
+          className="mt-3"
           onClick={() => refetch()}
           disabled={isFetching}
         >
-          <RefreshCw className={cn("mr-2 size-4", isFetching && "animate-spin")} />
+          <RefreshCw
+            className={cn("mr-2 size-4", isFetching && "animate-spin")}
+          />
           Retry
         </Button>
       </Alert>
@@ -116,8 +168,8 @@ export function MenuBrowser({ locationId }: MenuBrowserProps) {
 
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
+        <aside className="w-full shrink-0 lg:sticky lg:top-8 lg:w-56 xl:w-60">
           <CategoryNav
             categories={data.categories}
             selectedId={categoryId}
@@ -125,44 +177,26 @@ export function MenuBrowser({ locationId }: MenuBrowserProps) {
           />
         </aside>
 
-        <div className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-xs">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <input
-                type="search"
-                placeholder="Search menu..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-lg border border-border bg-card py-2 pl-9 pr-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Search menu items"
-              />
-            </div>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={hideUnavailable}
-                onChange={(e) => setHideUnavailable(e.target.checked)}
-                className="rounded border-border"
-              />
-              Hide unavailable
-            </label>
-          </div>
+        <div className="min-w-0 flex-1 space-y-5">
+          <MenuToolbar
+            search={search}
+            onSearchChange={setSearch}
+            hideUnavailable={hideUnavailable}
+            onHideUnavailableChange={setHideUnavailable}
+            itemCount={filteredItems.length}
+          />
 
           {filteredItems.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border bg-muted/30 px-6 py-16 text-center">
-              <p className="font-medium">No items to show</p>
-              <p className="mt-1 text-sm text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+              <p className="font-medium text-foreground">No items to show</p>
+              <p className="mt-2 text-sm text-muted-foreground">
                 {search
                   ? "Try a different search term."
                   : "This category has no items at this location."}
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filteredItems.map((item) => (
                 <MenuItemCard
                   key={item.id}

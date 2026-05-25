@@ -18,53 +18,58 @@ export function MenuItemCard({ item, onSelect }: MenuItemCardProps) {
     <button
       type="button"
       onClick={() => onSelect(item)}
-      disabled={false}
       className={cn(
-        "group flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left shadow-sm transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        disabled && "opacity-70",
+        "group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        disabled && "opacity-80",
       )}
       aria-label={`View details for ${item.name}`}
     >
-      <div className="relative aspect-[4/3] w-full bg-muted">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-muted">
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
             alt=""
             fill
             className={cn(
-              "object-cover transition-transform group-hover:scale-[1.02]",
-              disabled && "grayscale-[30%]",
+              "object-cover transition-transform duration-200 group-hover:scale-[1.02]",
+              disabled && "grayscale-[25%]",
             )}
-            sizes="(max-width: 640px) 50vw, 240px"
+            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 320px"
             unoptimized
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+          <div className="flex h-full min-h-[120px] items-center justify-center text-xs font-medium text-muted-foreground">
             No photo
           </div>
         )}
         {disabled && (
           <Badge
             variant="secondary"
-            className="absolute left-2 top-2 text-[10px]"
+            className="absolute left-2.5 top-2.5 border-0 bg-background/90 text-[10px] font-semibold shadow-sm backdrop-blur-sm"
           >
             Unavailable
           </Badge>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-1 font-medium leading-snug">{item.name}</h3>
+      <div className="flex flex-1 flex-col gap-1.5 p-4">
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground">
+          {item.name}
+        </h3>
         {item.description && (
-          <p className="line-clamp-2 text-xs text-muted-foreground">
+          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
             {item.description}
           </p>
         )}
-        <p className="mt-auto text-sm font-semibold">
-          {formatMoneyOrFallback(item.displayPrice)}
-        </p>
-        {disabled && item.scheduleLabel && (
-          <p className="text-[10px] text-muted-foreground">{item.scheduleLabel}</p>
-        )}
+        <div className="mt-auto space-y-1 pt-2">
+          <p className="text-base font-semibold tabular-nums tracking-tight text-foreground">
+            {formatMoneyOrFallback(item.displayPrice)}
+          </p>
+          {disabled && item.scheduleLabel && (
+            <p className="text-[11px] leading-tight text-muted-foreground">
+              {item.scheduleLabel}
+            </p>
+          )}
+        </div>
       </div>
     </button>
   );
