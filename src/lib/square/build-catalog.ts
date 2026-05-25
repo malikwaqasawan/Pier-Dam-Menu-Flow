@@ -127,8 +127,15 @@ export async function buildCatalogForLocation(
             .map((v) => v.id!)
             .filter(Boolean);
 
+    const embeddedById = new Map<string, CatalogObject.ItemVariation>();
+    for (const v of data.variations ?? []) {
+      if (v.type === "ITEM_VARIATION" && v.id) {
+        embeddedById.set(v.id, v);
+      }
+    }
+
     for (const vid of idsToResolve) {
-      const variation = variationMap.get(vid);
+      const variation = variationMap.get(vid) ?? embeddedById.get(vid);
       if (!variation) continue;
       const dto = toVariationDto(variation, locationId, itemPresence);
       if (dto) variations.push(dto);

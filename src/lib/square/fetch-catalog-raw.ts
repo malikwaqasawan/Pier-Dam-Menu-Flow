@@ -5,6 +5,7 @@ import { getSquareClient } from "@/lib/square/client";
 const OBJECT_TYPES = [
   "CATEGORY",
   "ITEM",
+  "ITEM_VARIATION",
   "IMAGE",
   "AVAILABILITY_PERIOD",
 ] as const;
