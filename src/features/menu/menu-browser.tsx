@@ -30,6 +30,33 @@ function ItemCardSkeleton() {
   );
 }
 
+export function MenuBrowserSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10"
+      aria-busy="true"
+      aria-label="Loading menu"
+    >
+      <aside className="w-full shrink-0 lg:w-56 xl:w-60">
+        <div className="hidden space-y-3 lg:block">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1 space-y-5">
+        <Skeleton className="h-11 w-full max-w-sm rounded-lg" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <ItemCardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MenuToolbar({
   search,
   onSearchChange,
@@ -119,26 +146,7 @@ export function MenuBrowser({ locationId }: MenuBrowserProps) {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
-        <aside className="w-full shrink-0 lg:w-56 xl:w-60">
-          <div className="hidden space-y-3 lg:block">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-10 w-full rounded-lg" />
-            <Skeleton className="h-10 w-full rounded-lg" />
-            <Skeleton className="h-10 w-full rounded-lg" />
-          </div>
-        </aside>
-        <div className="min-w-0 flex-1 space-y-5">
-          <Skeleton className="h-11 w-full max-w-sm rounded-lg" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <ItemCardSkeleton key={i} />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
+    return <MenuBrowserSkeleton />;
   }
 
   if (isError) {

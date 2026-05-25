@@ -4,16 +4,24 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchLocations } from "@/lib/api/client";
 import { LocationSwitcher } from "@/features/locations/location-switcher";
-import { MenuBrowser } from "@/features/menu/menu-browser";
+import {
+  MenuBrowser,
+  MenuBrowserSkeleton,
+} from "@/features/menu/menu-browser";
 import { useSelectedLocation } from "@/hooks/use-selected-location";
 
 export function MenuPage() {
   const { locationId, setLocationId, hydrated } = useSelectedLocation();
-  const { data: locations } = useQuery({
+  const { data: locations, isLoading: locationsLoading } = useQuery({
     queryKey: ["locations"],
     queryFn: fetchLocations,
     staleTime: 30 * 60_000,
   });
+
+  const awaitingLocation =
+    !hydrated ||
+    (!locationId &&
+      (locationsLoading || Boolean(locations?.length)));
 
   useEffect(() => {
     if (!hydrated || locationId || !locations?.length) return;
@@ -47,7 +55,9 @@ export function MenuPage() {
       </header>
 
       <main className="mt-8">
-        {!locationId ? (
+        {awaitingLocation ? (
+          <MenuBrowserSkeleton />
+        ) : !locationId ? (
           <p className="text-sm text-muted-foreground">
             Select a location to view the menu.
           </p>
