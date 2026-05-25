@@ -10,8 +10,6 @@ const OBJECT_TYPES = [
   "AVAILABILITY_PERIOD",
 ] as const;
 
-const MAX_PAGES = 20;
-
 export interface RawCatalogBundle {
   objects: CatalogObject[];
   relatedObjects: CatalogObject[];
@@ -23,7 +21,7 @@ export async function fetchRawCatalog(): Promise<RawCatalogBundle> {
   const relatedObjects: CatalogObject[] = [];
   let cursor: string | undefined;
 
-  for (let page = 0; page < MAX_PAGES; page++) {
+  do {
     const response = await client.catalog.search({
       objectTypes: [...OBJECT_TYPES],
       includeRelatedObjects: true,
@@ -38,9 +36,8 @@ export async function fetchRawCatalog(): Promise<RawCatalogBundle> {
       relatedObjects.push(...response.relatedObjects);
     }
 
-    if (!response.cursor) break;
-    cursor = response.cursor;
-  }
+    cursor = response.cursor ?? undefined;
+  } while (cursor);
 
   return { objects, relatedObjects };
 }
