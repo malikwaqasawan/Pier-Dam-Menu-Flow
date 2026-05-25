@@ -23,7 +23,7 @@ export function MenuPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6 sm:px-6 lg:pt-10">
       <header className="border-b border-border pb-6 sm:pb-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
               Per Diem

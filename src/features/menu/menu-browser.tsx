@@ -59,12 +59,12 @@ function MenuToolbar({
           aria-label="Search menu items"
         />
       </div>
-      <label className="flex h-11 cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-3.5 text-sm text-muted-foreground shadow-sm sm:justify-start">
+      <label className="flex h-11 cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
         <input
           type="checkbox"
           checked={hideUnavailable}
           onChange={(e) => onHideUnavailableChange(e.target.checked)}
-          className="size-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-ring"
+          className="size-4 shrink-0 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-ring"
         />
         <span className="whitespace-nowrap">Hide unavailable</span>
       </label>
