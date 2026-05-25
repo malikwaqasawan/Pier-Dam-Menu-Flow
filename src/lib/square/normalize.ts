@@ -11,10 +11,11 @@ export interface AvailabilityPeriodMap {
 }
 
 export function buildImageUrlMap(
+  objects: CatalogObject[],
   relatedObjects: CatalogObject[],
 ): Map<string, string> {
   const map = new Map<string, string>();
-  for (const obj of relatedObjects) {
+  for (const obj of [...objects, ...relatedObjects]) {
     if (obj.type === "IMAGE" && obj.id && obj.imageData?.url) {
       map.set(obj.id, obj.imageData.url);
     }

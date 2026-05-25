@@ -62,7 +62,7 @@ So reviewers can exercise every feature:
 npm run seed
 ```
 
-This **clears the catalog first**, then creates a second location, 4 categories, 8+ items, one location-exclusive item, and a weekday breakfast schedule. Safe to re-run — it will not duplicate items.
+This **clears the catalog first**, then creates a second location, 4 categories, 8+ items, one location-exclusive item, a weekday breakfast schedule, and **uploads a photo per item** to Square (via the Catalog Images API). Safe to re-run — it will not duplicate items.
 
 To only clear catalog without re-seeding: `npm run seed:reset`
 

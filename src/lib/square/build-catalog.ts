@@ -18,6 +18,7 @@ import {
   resolveCategoryPeriods,
 } from "@/lib/square/normalize";
 import { isWithinSchedule } from "@/lib/availability/schedule";
+import { getPlaceholderImageUrl } from "@/lib/menu/placeholder-images";
 
 function buildVariationMap(
   objects: CatalogObject[],
@@ -65,7 +66,7 @@ export async function buildCatalogForLocation(
   timezone: string,
 ): Promise<CatalogResponseDto> {
   const { objects, relatedObjects } = await fetchRawCatalog();
-  const imageMap = buildImageUrlMap(relatedObjects);
+  const imageMap = buildImageUrlMap(objects, relatedObjects);
   const periodMap = buildAvailabilityPeriodMap(objects, relatedObjects);
   const variationMap = buildVariationMap(objects);
 
@@ -169,7 +170,9 @@ export async function buildCatalogForLocation(
     const scheduleLabel = categoryScheduleInfo?.scheduleLabel ?? null;
 
     const imageId = data.imageIds?.[0];
-    const imageUrl = imageId ? (imageMap.get(imageId) ?? null) : null;
+    const squareImageUrl = imageId ? (imageMap.get(imageId) ?? null) : null;
+    const imageUrl =
+      squareImageUrl ?? getPlaceholderImageUrl(data.name) ?? null;
 
     items.push({
       id: obj.id,

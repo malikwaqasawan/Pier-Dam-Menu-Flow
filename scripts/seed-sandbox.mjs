@@ -194,6 +194,66 @@ async function seedCatalog(locationIds) {
   }
   const count = result.objects?.length ?? 0;
   console.log(`Seeded ${count} catalog objects.`);
+
+  await attachItemImages(result.objects ?? []);
+}
+
+/** Stable photo URLs — downloaded and uploaded to Square as CatalogImage objects */
+const ITEM_IMAGE_URLS = {
+  "Oatmeal Bowl": "https://picsum.photos/seed/perdiem-oatmeal/800/600",
+  "Scrambled Eggs": "https://picsum.photos/seed/perdiem-eggs/800/600",
+  "Classic Burger": "https://picsum.photos/seed/perdiem-burger/800/600",
+  "Garden Salad": "https://picsum.photos/seed/perdiem-salad/800/600",
+  "House Coffee": "https://picsum.photos/seed/perdiem-coffee/800/600",
+  "Iced Tea": "https://picsum.photos/seed/perdiem-tea/800/600",
+  "Downtown Special": "https://picsum.photos/seed/perdiem-downtown/800/600",
+  "Default Location Exclusive": "https://picsum.photos/seed/perdiem-exclusive/800/600",
+};
+
+async function attachItemImages(catalogObjects) {
+  const items = catalogObjects.filter((o) => o.type === "ITEM" && o.id);
+  if (items.length === 0) return;
+
+  console.log(`Uploading images for ${items.length} items…`);
+
+  for (const item of items) {
+    const name = item.itemData?.name;
+    const imageUrl = name ? ITEM_IMAGE_URLS[name] : undefined;
+    if (!imageUrl) continue;
+
+    try {
+      const response = await fetch(imageUrl);
+      if (!response.ok) {
+        console.warn(`  Skip image for ${name}: download failed (${response.status})`);
+        continue;
+      }
+
+      const buffer = Buffer.from(await response.arrayBuffer());
+      const imageFile = new Blob([buffer], { type: "image/jpeg" });
+
+      await client.catalog.images.create({
+        request: {
+          idempotencyKey: randomUUID(),
+          objectId: item.id,
+          isPrimary: true,
+          image: {
+            type: "IMAGE",
+            id: `#img_${item.id}`,
+            imageData: {
+              name: `${name} photo`,
+              caption: name,
+            },
+          },
+        },
+        imageFile,
+      });
+
+      console.log(`  ✓ ${name}`);
+      await new Promise((r) => setTimeout(r, 300));
+    } catch (err) {
+      console.warn(`  Skip image for ${name}:`, err.message ?? err);
+    }
+  }
 }
 
 async function main() {

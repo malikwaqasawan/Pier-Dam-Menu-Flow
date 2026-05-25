@@ -44,7 +44,10 @@ export function CategoryNav({
                 unavailable && !active && "opacity-70",
               )}
             >
-              <span className="line-clamp-2 font-medium leading-snug lg:line-clamp-none">
+              <span
+                className="line-clamp-2 font-medium leading-snug"
+                title={cat.name}
+              >
                 {cat.name}
               </span>
               {unavailable && cat.scheduleLabel && (
