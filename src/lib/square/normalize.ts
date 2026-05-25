@@ -1,4 +1,5 @@
 import type { CatalogObject } from "square";
+import type { MoneyDto } from "@/types/dto";
 import {
   buildScheduleLabel,
   isWithinSchedule,
