@@ -1,0 +1,185 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { RefreshCw, Search } from "lucide-react";
+import { fetchCatalog } from "@/lib/api/client";
+import type { MenuItemDto } from "@/types/dto";
+import { CategoryNav } from "@/features/categories/category-nav";
+import { ItemDetailSheet } from "@/features/menu/item-detail-sheet";
+import { MenuItemCard } from "@/features/menu/menu-item-card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+interface MenuBrowserProps {
+  locationId: string;
+}
+
+function ItemCardSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-xl border border-border">
+      <Skeleton className="aspect-[4/3] w-full" />
+      <div className="space-y-2 p-3">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-4 w-1/3" />
+      </div>
+    </div>
+  );
+}
+
+export function MenuBrowser({ locationId }: MenuBrowserProps) {
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<MenuItemDto | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [hideUnavailable, setHideUnavailable] = useState(false);
+
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ["catalog", locationId],
+    queryFn: () => fetchCatalog(locationId),
+    enabled: Boolean(locationId),
+    staleTime: 5 * 60_000,
+  });
+
+  const filteredItems = useMemo(() => {
+    if (!data?.items) return [];
+    let items = data.items;
+
+    if (categoryId) {
+      items = items.filter((i) => i.categoryIds.includes(categoryId));
+    }
+
+    if (hideUnavailable) {
+      items = items.filter((i) => i.isOrderable);
+    }
+
+    const q = search.trim().toLowerCase();
+    if (q) {
+      items = items.filter(
+        (i) =>
+          i.name.toLowerCase().includes(q) ||
+          (i.description?.toLowerCase().includes(q) ?? false),
+      );
+    }
+
+    return items;
+  }, [data?.items, categoryId, hideUnavailable, search]);
+
+  const handleSelectItem = (item: MenuItemDto) => {
+    setSelectedItem(item);
+    setSheetOpen(true);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
+        <div className="hidden space-y-2 lg:block">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <ItemCardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>Could not load menu</AlertTitle>
+        <AlertDescription>
+          {error instanceof Error ? error.message : "Unknown error"}
+        </AlertDescription>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-2"
+          onClick={() => refetch()}
+          disabled={isFetching}
+        >
+          <RefreshCw className={cn("mr-2 size-4", isFetching && "animate-spin")} />
+          Retry
+        </Button>
+      </Alert>
+    );
+  }
+
+  if (!data) return null;
+
+  return (
+    <>
+      <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <CategoryNav
+            categories={data.categories}
+            selectedId={categoryId}
+            onSelect={setCategoryId}
+          />
+        </aside>
+
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <input
+                type="search"
+                placeholder="Search menu..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-lg border border-border bg-card py-2 pl-9 pr-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Search menu items"
+              />
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={hideUnavailable}
+                onChange={(e) => setHideUnavailable(e.target.checked)}
+                className="rounded border-border"
+              />
+              Hide unavailable
+            </label>
+          </div>
+
+          {filteredItems.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border bg-muted/30 px-6 py-16 text-center">
+              <p className="font-medium">No items to show</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {search
+                  ? "Try a different search term."
+                  : "This category has no items at this location."}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+              {filteredItems.map((item) => (
+                <MenuItemCard
+                  key={item.id}
+                  item={item}
+                  onSelect={handleSelectItem}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <ItemDetailSheet
+        item={selectedItem}
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+      />
+    </>
+  );
+}
