@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "seed": "node --env-file=.env.local scripts/seed-sandbox.mjs"
+    "seed": "node --env-file=.env.local scripts/seed-sandbox.mjs",
+    "seed:reset": "node --env-file=.env.local scripts/reset-sandbox-catalog.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

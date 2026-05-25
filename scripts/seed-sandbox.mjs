@@ -1,9 +1,27 @@
 /**
  * Seeds Square sandbox with demo menu data for the Per Diem take-home.
+ * Always clears existing catalog first so re-runs do not duplicate items.
  * Run: npm run seed (requires .env.local with SQUARE_ACCESS_TOKEN)
  */
 import { randomUUID } from "crypto";
+import { spawnSync } from "child_process";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
 import { SquareClient, SquareEnvironment } from "square";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+function resetCatalogFirst() {
+  console.log("Clearing existing sandbox catalog…");
+  const result = spawnSync(
+    "node",
+    ["--env-file=.env.local", join(__dirname, "reset-sandbox-catalog.mjs")],
+    { stdio: "inherit", cwd: join(__dirname, "..") },
+  );
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
+  }
+}
 
 const token = process.env.SQUARE_ACCESS_TOKEN;
 if (!token) {
@@ -179,6 +197,7 @@ async function seedCatalog(locationIds) {
 }
 
 async function main() {
+  resetCatalogFirst();
   const locations = await ensureSecondLocation();
   const active = (locations ?? []).filter((l) => l.status === "ACTIVE" && l.id);
   if (active.length === 0) {

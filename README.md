@@ -56,13 +56,15 @@ So reviewers can exercise every feature:
 
 **Time-based category:** Dashboard → Items → Categories → edit category → Availability → “Only during certain days and times”.
 
-**Quick seed (recommended):** If your sandbox catalog is empty, run:
+**Quick seed (recommended):** If your sandbox catalog is empty (or you see duplicates), run:
 
 ```bash
 npm run seed
 ```
 
-This creates a second location, 4 categories, 8+ items, one location-exclusive item, and a weekday breakfast schedule. Then refresh the app.
+This **clears the catalog first**, then creates a second location, 4 categories, 8+ items, one location-exclusive item, and a weekday breakfast schedule. Safe to re-run — it will not duplicate items.
+
+To only clear catalog without re-seeding: `npm run seed:reset`
 
 Useful docs:
 
