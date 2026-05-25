@@ -1,5 +1,4 @@
 import type { CatalogObject } from "square";
-import type { MoneyDto } from "@/types/dto";
 import {
   buildScheduleLabel,
   isWithinSchedule,
@@ -51,14 +50,6 @@ export function resolveCategoryPeriods(
   return availabilityPeriodIds
     .map((id) => periodMap[id])
     .filter((p): p is AvailabilityPeriodInput => p !== undefined);
-}
-
-function toMoney(
-  amount: bigint | number | null | undefined,
-  currency: string | null | undefined,
-): MoneyDto | null {
-  if (amount === undefined || amount === null || !currency) return null;
-  return { amount: Number(amount), currency };
 }
 
 export function stripHtml(html: string | null | undefined): string | null {
